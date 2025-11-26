@@ -82,101 +82,45 @@ dependencies {
 </manifest>
  │       ├─ java/com/example/virtualshifter/MainActivity.kt
          │  app/src/main/java/com/example/virtualshifter/MainActivity.kt
-package com.example.virtualshifter
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="24dp">
 
-import android.Manifest
-import android.bluetooth.*
-import android.bluetooth.le.*
-import android.content.pm.PackageManager
-import android.os.Bundle
-import android.util.Log
-import android.widget.Button
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.ActivityCompat
+    <Button
+        android:id="@+id/btnConnect"
+        android:layout_width="260dp"
+        android:layout_height="wrap_content"
+        android:text="Connexion KICKR V6"
+        android:textSize="18sp"
+        android:padding="16dp" />
 
-class MainActivity : AppCompatActivity() {
+    <Button
+        android:id="@+id/btnPlus"
+        android:layout_width="200dp"
+        android:layout_height="200dp"
+        android:backgroundTint="#FF4444"
+        android:text=" + "
+        android:textSize="50sp"
+        android:textStyle="bold"
+        android:textColor="#FFFFFF"
+        android:layout_marginTop="50dp" />
 
-    private lateinit var bluetoothAdapter: BluetoothAdapter
-    private var bluetoothGatt: BluetoothGatt? = null
+    <Button
+        android:id="@+id/btnMinus"
+        android:layout_width="200dp"
+        android:layout_height="200dp"
+        android:backgroundTint="#448AFF"
+        android:text=" − "
+        android:textSize="50sp"
+        android:textStyle="bold"
+        android:textColor="#FFFFFF"
+        android:layout_marginTop="30dp" />
+</LinearLayout>
 
-    private val FTMS_SERVICE_UUID =
-        java.util.UUID.fromString("00001826-0000-1000-8000-00805f9b34fb")
-
-    private val FTMS_CONTROL_UUID =
-        java.util.UUID.fromString("00002ad9-0000-1000-8000-00805f9b34fb")
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-
-        bluetoothAdapter = BluetoothAdapter.getDefaultAdapter()
-
-        val btnPlus: Button = findViewById(R.id.btnPlus)
-        val btnMinus: Button = findViewById(R.id.btnMinus)
-        val btnConnect: Button = findViewById(R.id.btnConnect)
-
-        btnConnect.setOnClickListener { scanForKickr() }
-
-        btnPlus.setOnClickListener { sendGearCommand(0x05) }
-        btnMinus.setOnClickListener { sendGearCommand(0x06) }
-    }
-
-    private fun scanForKickr() {
-        val scanner = bluetoothAdapter.bluetoothLeScanner
-
-        val filter = ScanFilter.Builder()
-            .setDeviceName("KICKR")
-            .build()
-
-        val settings = ScanSettings.Builder()
-            .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
-            .build()
-
-        scanner.startScan(listOf(filter), settings, scanCallback)
-    }
-
-    private val scanCallback = object : ScanCallback() {
-        override fun onScanResult(callbackType: Int, result: ScanResult?) {
-            result?.device?.let { device ->
-                Log.d("BLE", "Found: ${device.name}")
-                bluetoothAdapter.bluetoothLeScanner.stopScan(this)
-                connectToDevice(device)
-            }
-        }
-    }
-
-    private fun connectToDevice(device: BluetoothDevice) {
-        if (ActivityCompat.checkSelfPermission(
-                this,
-                Manifest.permission.BLUETOOTH_CONNECT
-            ) != PackageManager.PERMISSION_GRANTED
-        ) return
-
-        bluetoothGatt = device.connectGatt(this, false, gattCallback)
-    }
-
-    private val gattCallback = object : BluetoothGattCallback() {
-        override fun onConnectionStateChange(gatt: BluetoothGatt, status: Int, newState: Int) {
-            if (newState == BluetoothProfile.STATE_CONNECTED) {
-                Log.d("BLE", "Connected to KICKR")
-                gatt.discoverServices()
-            }
-        }
-    }
-
-    private fun sendGearCommand(command: Int) {
-        val service = bluetoothGatt?.getService(FTMS_SERVICE_UUID)
-        val control = service?.getCharacteristic(FTMS_CONTROL_UUID)
-
-        if (control != null) {
-            control.value = byteArrayOf(0x00, command.toByte())
-            bluetoothGatt?.writeCharacteristic(control)
-            Log.d("BLE", "Sent command: $command")
-        } else {
-            Log.e("BLE", "FTMS Control characteristic not found")
-        }
-    }
-}
  │       └─ res/layout/activity_main.xml
         │  app/src/main/res/layout/activity_main.xml
 <?xml version="1.0" encoding="utf-8"?>
